@@ -63,8 +63,8 @@ const state = {
 
   macroNutrients: {
     protein: { consumed: 78, goal: 120, unit: "g" },
-    carbs:   { consumed: 156, goal: 250, unit: "g" },
-    fats:    { consumed: 42, goal: 65, unit: "g" }
+    carbs: { consumed: 156, goal: 250, unit: "g" },
+    fats: { consumed: 42, goal: 65, unit: "g" }
   },
 
   showProgressSubmenu: "biomarkers",
@@ -93,17 +93,17 @@ const tabs = [
 ];
 
 /* ---------------- Notifications (Bell) ---------------- */
-function buildNotifications(){
+function buildNotifications() {
   // Sempre recalcula para refletir o estado atual (sem poluir o menu).
   const list = [];
   // Exames: alertas se houver marcador fora do normal
   const r = state.analysisResult;
-  const labsAlerts = r ? ["vitaminD","iron","cholesterol"].reduce((acc,k)=>{
+  const labsAlerts = r ? ["vitaminD", "iron", "cholesterol"].reduce((acc, k) => {
     const it = r[k];
     if (!it || !it.status) return acc;
     return acc + (it.status !== "normal" ? 1 : 0);
   }, 0) : 0;
-  if (labsAlerts){
+  if (labsAlerts) {
     list.push({
       id: "labs-alerts",
       tabId: "labs",
@@ -115,7 +115,7 @@ function buildNotifications(){
   }
 
   // Plano: atualizado se importado
-  if (state.planUploaded){
+  if (state.planUploaded) {
     list.push({
       id: "plan-updated",
       tabId: "nutrition-plan",
@@ -127,9 +127,9 @@ function buildNotifications(){
   }
 
   // Alimentação: kcal restantes se meta existir
-  const goal = Number(state.dailyCalories||0);
-  if (goal){
-    const cons = Number(state.consumedCalories||0);
+  const goal = Number(state.dailyCalories || 0);
+  if (goal) {
+    const cons = Number(state.consumedCalories || 0);
     const remaining = Math.max(0, Math.round(goal - cons));
     list.push({
       id: "food-kcal",
@@ -143,11 +143,11 @@ function buildNotifications(){
 
   // Progresso: tendência (se houver histórico suficiente)
   const hist = Array.isArray(state.measurementsHistory) ? state.measurementsHistory : [];
-  const nums = hist.map(h=>Number(h.weight||h.peso||NaN)).filter(n=>Number.isFinite(n));
-  if (nums.length >= 2){
-    const prev = nums[nums.length-2];
-    const last = nums[nums.length-1];
-    if (prev > 0){
+  const nums = hist.map(h => Number(h.weight || h.peso || NaN)).filter(n => Number.isFinite(n));
+  if (nums.length >= 2) {
+    const prev = nums[nums.length - 2];
+    const last = nums[nums.length - 1];
+    if (prev > 0) {
       const pct = Math.round(((last - prev) / prev) * 100);
       const sign = pct > 0 ? "+" : "";
       list.push({
@@ -162,35 +162,35 @@ function buildNotifications(){
   }
 
   // Preserva "lidas" (se existir)
-  const read = new Set((state.notifications||[]).filter(n=>!n.unread).map(n=>n.id));
+  const read = new Set((state.notifications || []).filter(n => !n.unread).map(n => n.id));
   return list.map(n => read.has(n.id) ? { ...n, unread: false } : n);
 }
 
-function getUnreadCount(){
-  return (state.notifications||[]).filter(n=>n.unread).length;
+function getUnreadCount() {
+  return (state.notifications || []).filter(n => n.unread).length;
 }
 
-function openNotifications(){
+function openNotifications() {
   // recalcula sempre ao abrir para refletir estado atual
   state.notifications = buildNotifications();
   const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-  if (isDesktop){
+  if (isDesktop) {
     setState({ notificationsOpen: true, notificationsSheetOpen: false });
   } else {
     setState({ notificationsOpen: false, notificationsSheetOpen: true });
   }
 }
 
-function closeNotifications(){
+function closeNotifications() {
   setState({ notificationsOpen: false, notificationsSheetOpen: false });
 }
 
-function markNotificationRead(id){
-  const next = (state.notifications||[]).map(n => n.id===id ? { ...n, unread: false } : n);
+function markNotificationRead(id) {
+  const next = (state.notifications || []).map(n => n.id === id ? { ...n, unread: false } : n);
   setState({ notifications: next });
 }
 
-function onNotificationClick(tabId, notifId){
+function onNotificationClick(tabId, notifId) {
   markNotificationRead(notifId);
   setState({ activeTab: tabId, isMenuOpen: false });
   closeNotifications();
@@ -219,34 +219,40 @@ const examHistory = [
 ];
 
 const biomarkerTrends = [
-  { id: 1, name: "Colesterol Total", reference: "< 200 mg/dL", current: "210 mg/dL", trend: "Melhorando",
-    values: [{ value: 230, date: "2023-07" }, { value: 215, date: "2023-10" }, { value: 210, date: "2024-01" }] },
-  { id: 2, name: "Glicose", reference: "< 100 mg/dL", current: "95 mg/dL", trend: "Estável",
-    values: [{ value: 98, date: "2023-07" }, { value: 96, date: "2023-10" }, { value: 95, date: "2024-01" }] },
-  { id: 3, name: "Hemoglobina", reference: "12-16 g/dL", current: "14.2 g/dL", trend: "Ótimo",
-    values: [{ value: 13.8, date: "2023-07" }, { value: 14.0, date: "2023-10" }, { value: 14.2, date: "2024-01" }] }
+  {
+    id: 1, name: "Colesterol Total", reference: "< 200 mg/dL", current: "210 mg/dL", trend: "Melhorando",
+    values: [{ value: 230, date: "2023-07" }, { value: 215, date: "2023-10" }, { value: 210, date: "2024-01" }]
+  },
+  {
+    id: 2, name: "Glicose", reference: "< 100 mg/dL", current: "95 mg/dL", trend: "Estável",
+    values: [{ value: 98, date: "2023-07" }, { value: 96, date: "2023-10" }, { value: 95, date: "2024-01" }]
+  },
+  {
+    id: 3, name: "Hemoglobina", reference: "12-16 g/dL", current: "14.2 g/dL", trend: "Ótimo",
+    values: [{ value: 13.8, date: "2023-07" }, { value: 14.0, date: "2023-10" }, { value: 14.2, date: "2024-01" }]
+  }
 ];
 
-function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+function uid() { return Date.now() + Math.floor(Math.random() * 1000); }
 
-function setState(patch){
+function setState(patch) {
   Object.assign(state, patch);
   render();
 }
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function statusBadge(status){
+function statusBadge(status) {
   const s = status.toLowerCase();
   if (s.includes("abaixo") || s.includes("acima")) return `<span class="badge bad">${escapeHtml(status)}</span>`;
   if (s.includes("atenção")) return `<span class="badge warn">${escapeHtml(status)}</span>`;
   return `<span class="badge ok">${escapeHtml(status)}</span>`;
 }
 
-function mealEmoji(type){
-  switch(type){
+function mealEmoji(type) {
+  switch (type) {
     case "Café da manhã": return "☕";
     case "Almoço": return "🍱";
     case "Jantar": return "🌙";
@@ -264,24 +270,24 @@ function mealEmoji(type){
   }
 }
 
-function totalTodayCalories(){
+function totalTodayCalories() {
   return state.mealLog.reduce((sum, m) => sum + (m.calories || 0), 0);
 }
 
-function pct(a,b){
+function pct(a, b) {
   if (!b) return 0;
-  const p = Math.max(0, Math.min(100, (a/b)*100));
+  const p = Math.max(0, Math.min(100, (a / b) * 100));
   return p;
 }
 
 
-function notificationsLayer(){
+function notificationsLayer() {
   // Desktop popover (anchored) + Mobile sheet (bottom)
   const unread = getUnreadCount();
-  const items = (state.notifications||[]);
+  const items = (state.notifications || []);
 
-  const list = items.length ? items.map(n=>`
-    <div class="notif-item ${n.unread?'unread':''}">
+  const list = items.length ? items.map(n => `
+    <div class="notif-item ${n.unread ? 'unread' : ''}">
       <div class="ni-ico" aria-hidden="true">${n.icon}</div>
       <div class="ni-body">
         <div class="ni-title">${escapeHtml(n.title)}</div>
@@ -301,7 +307,7 @@ function notificationsLayer(){
 
   // Desktop popover
   const popover = `
-    <div class="notifications-popover ${state.notificationsOpen?'open':''}" role="dialog" aria-label="Notificações" aria-modal="false">
+    <div class="notifications-popover ${state.notificationsOpen ? 'open' : ''}" role="dialog" aria-label="Notificações" aria-modal="false">
       <div class="np-head">
         <div class="np-title">Notificações</div>
         <button class="np-close" data-action="close-notifications" aria-label="Fechar">✕</button>
@@ -314,8 +320,8 @@ function notificationsLayer(){
 
   // Mobile sheet
   const sheet = `
-    <div class="notif-overlay ${state.notificationsSheetOpen?'open':''}" data-action="close-notifications" aria-hidden="${state.notificationsSheetOpen?'false':'true'}"></div>
-    <div class="notif-sheet ${state.notificationsSheetOpen?'open':''}" role="dialog" aria-label="Notificações" aria-modal="true">
+    <div class="notif-overlay ${state.notificationsSheetOpen ? 'open' : ''}" data-action="close-notifications" aria-hidden="${state.notificationsSheetOpen ? 'false' : 'true'}"></div>
+    <div class="notif-sheet ${state.notificationsSheetOpen ? 'open' : ''}" role="dialog" aria-label="Notificações" aria-modal="true">
       <div class="ns-handle" aria-hidden="true"></div>
       <div class="np-head">
         <div class="np-title">Notificações</div>
@@ -333,13 +339,13 @@ function notificationsLayer(){
 
 
 /* ---------------- Auth UI ---------------- */
-function isValidEmail(email){
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(email||"").trim());
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(email || "").trim());
 }
-function isValidPassword(pw){
-  return String(pw||"").trim().length >= 6;
+function isValidPassword(pw) {
+  return String(pw || "").trim().length >= 6;
 }
-function inputField({id,label,type,placeholder,value,action,inputmode="text",autocomplete="",error="",rightActionHtml=""}){
+function inputField({ id, label, type, placeholder, value, action, inputmode = "text", autocomplete = "", error = "", rightActionHtml = "" }) {
   const describedBy = error ? `${id}-err` : "";
   return `
     <div class="form-field">
@@ -348,27 +354,27 @@ function inputField({id,label,type,placeholder,value,action,inputmode="text",aut
         <input
           id="${id}"
           type="${type}"
-          value="${escapeHtml(value||"")}"
-          placeholder="${escapeHtml(placeholder||"")}"
+          value="${escapeHtml(value || "")}"
+          placeholder="${escapeHtml(placeholder || "")}"
           data-action="${action}"
-          ${inputmode?`inputmode="${inputmode}"`:""}
-          ${autocomplete?`autocomplete="${autocomplete}"`:""}
-          aria-invalid="${error? "true":"false"}"
-          ${describedBy?`aria-describedby="${describedBy}"`:""}
+          ${inputmode ? `inputmode="${inputmode}"` : ""}
+          ${autocomplete ? `autocomplete="${autocomplete}"` : ""}
+          aria-invalid="${error ? "true" : "false"}"
+          ${describedBy ? `aria-describedby="${describedBy}"` : ""}
         />
-        ${rightActionHtml||""}
+        ${rightActionHtml || ""}
       </div>
       ${error ? `<div id="${id}-err" class="field-error" role="status">${escapeHtml(error)}</div>` : ``}
     </div>
   `;
 }
 
-function loginScreen(){
+function loginScreen() {
   const emailOk = isValidEmail(state.loginEmail);
-  const passOk  = isValidPassword(state.loginPassword);
+  const passOk = isValidPassword(state.loginPassword);
 
   const emailErr = state.loginTouched.email && !emailOk ? "Informe um e-mail válido." : "";
-  const passErr  = state.loginTouched.password && !passOk ? "Use no mínimo 6 caracteres." : "";
+  const passErr = state.loginTouched.password && !passOk ? "Use no mínimo 6 caracteres." : "";
 
   const canSubmit = emailOk && passOk && !state.authLoading;
 
@@ -401,28 +407,28 @@ function loginScreen(){
 
         <form class="auth-form" data-action="noop" onsubmit="return false;">
           ${inputField({
-            id:"loginEmail",
-            label:"E-mail",
-            type:"email",
-            placeholder:"seuemail@exemplo.com",
-            value: state.loginEmail,
-            action:"login-email",
-            inputmode:"email",
-            autocomplete:"email",
-            error: emailErr
-          })}
+    id: "loginEmail",
+    label: "E-mail",
+    type: "email",
+    placeholder: "seuemail@exemplo.com",
+    value: state.loginEmail,
+    action: "login-email",
+    inputmode: "email",
+    autocomplete: "email",
+    error: emailErr
+  })}
 
           ${inputField({
-            id:"loginPassword",
-            label:"Senha",
-            type: state.loginShowPassword ? "text" : "password",
-            placeholder:"Digite sua senha",
-            value: state.loginPassword,
-            action:"login-password",
-            autocomplete:"current-password",
-            error: passErr,
-            rightActionHtml: pwdToggle
-          })}
+    id: "loginPassword",
+    label: "Senha",
+    type: state.loginShowPassword ? "text" : "password",
+    placeholder: "Digite sua senha",
+    value: state.loginPassword,
+    action: "login-password",
+    autocomplete: "current-password",
+    error: passErr,
+    rightActionHtml: pwdToggle
+  })}
 
           <div class="auth-row">
             <button class="link-btn" type="button" data-action="forgot-password" aria-label="Esqueci minha senha">
@@ -452,46 +458,46 @@ function loginScreen(){
 }
 
 
-function updateLoginUI(root){
+function updateLoginUI(root) {
   if (!root) root = document.getElementById("app");
   if (!root) return;
 
   const emailOk = isValidEmail(state.loginEmail);
-  const passOk  = isValidPassword(state.loginPassword);
+  const passOk = isValidPassword(state.loginPassword);
 
   // inline field errors
   const emailErr = state.loginTouched.email && !emailOk ? "Informe um e-mail válido." : "";
-  const passErr  = state.loginTouched.password && !passOk ? "Use no mínimo 6 caracteres." : "";
+  const passErr = state.loginTouched.password && !passOk ? "Use no mínimo 6 caracteres." : "";
 
   const emailErrEl = root.querySelector("#loginEmail-err");
-  const passErrEl  = root.querySelector("#loginPassword-err");
+  const passErrEl = root.querySelector("#loginPassword-err");
 
   // ensure error containers exist (created only when error). We won't create new layout; we just re-render errors minimally by toggling.
   const emailField = root.querySelector("#loginEmail")?.closest(".form-field");
-  const passField  = root.querySelector("#loginPassword")?.closest(".form-field");
+  const passField = root.querySelector("#loginPassword")?.closest(".form-field");
 
-  function setErr(field, id, msg){
+  function setErr(field, id, msg) {
     if (!field) return;
-    let el = field.querySelector("#"+id);
-    if (msg){
-      if (!el){
+    let el = field.querySelector("#" + id);
+    if (msg) {
+      if (!el) {
         el = document.createElement("div");
         el.id = id;
         el.className = "field-error";
-        el.setAttribute("role","status");
+        el.setAttribute("role", "status");
         field.appendChild(el);
       }
       el.textContent = msg;
       const inp = field.querySelector("input");
-      if (inp){
-        inp.setAttribute("aria-invalid","true");
+      if (inp) {
+        inp.setAttribute("aria-invalid", "true");
         inp.setAttribute("aria-describedby", id);
       }
     } else {
       if (el) el.remove();
       const inp = field.querySelector("input");
-      if (inp){
-        inp.setAttribute("aria-invalid","false");
+      if (inp) {
+        inp.setAttribute("aria-invalid", "false");
         inp.removeAttribute("aria-describedby");
       }
     }
@@ -503,7 +509,7 @@ function updateLoginUI(root){
   // button enable/disable
   const btn = root.querySelector('[data-action="submit-login"]');
   const canSubmit = emailOk && passOk && !state.authLoading;
-  if (btn){
+  if (btn) {
     btn.toggleAttribute("disabled", !canSubmit);
   }
 }
@@ -511,36 +517,36 @@ function updateLoginUI(root){
 /* ---------------- End Auth UI ---------------- */
 
 /* ---------------- Profile (User) ---------------- */
-function getUserInitials(nameOrEmail){
-  const s = String(nameOrEmail||"").trim();
+function getUserInitials(nameOrEmail) {
+  const s = String(nameOrEmail || "").trim();
   if (!s) return "U";
-  const parts = s.replace(/@.*/,"").split(/[.\s_-]+/).filter(Boolean);
-  const a = (parts[0]||"U").charAt(0).toUpperCase();
-  const b = (parts[1]||"").charAt(0).toUpperCase();
+  const parts = s.replace(/@.*/, "").split(/[.\s_-]+/).filter(Boolean);
+  const a = (parts[0] || "U").charAt(0).toUpperCase();
+  const b = (parts[1] || "").charAt(0).toUpperCase();
   return (a + b).trim() || a;
 }
 
-function shortUserName(user){
+function shortUserName(user) {
   if (!user) return "";
-  const name = String(user.name||"").trim();
+  const name = String(user.name || "").trim();
   if (!name) return "";
   return name.split(/\s+/)[0];
 }
 
-function openProfile(){
+function openProfile() {
   const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-  if (isDesktop){
+  if (isDesktop) {
     setState({ profileOpen: true, profileSheetOpen: false });
   } else {
     setState({ profileOpen: false, profileSheetOpen: true });
   }
 }
 
-function closeProfile(){
+function closeProfile() {
   setState({ profileOpen: false, profileSheetOpen: false });
 }
 
-function logout(){
+function logout() {
   setState({
     isAuthenticated: false,
     authLoading: false,
@@ -558,18 +564,18 @@ function logout(){
 
 
 
-function profilePopover(){
+function profilePopover() {
   if (!state.isAuthenticated) return "";
   // Desktop only; on mobile this will be hidden by CSS.
-  const u = state.currentUser || { name:"", email: state.loginEmail||"" };
+  const u = state.currentUser || { name: "", email: state.loginEmail || "" };
   const initials = getUserInitials(u.name || u.email);
-  const fullName = String(u.name||"").trim() || "Usuário";
-  const email = String(u.email||"").trim() || String(state.loginEmail||"").trim();
+  const fullName = String(u.name || "").trim() || "Usuário";
+  const email = String(u.email || "").trim() || String(state.loginEmail || "").trim();
 
   const unread = getUnreadCount();
-  const items = (state.notifications||[]);
-  const list = items.length ? items.map(n=>`
-    <div class="notif-item ${n.unread?'unread':''}">
+  const items = (state.notifications || []);
+  const list = items.length ? items.map(n => `
+    <div class="notif-item ${n.unread ? 'unread' : ''}">
       <div class="ni-ico" aria-hidden="true">${n.icon}</div>
       <div class="ni-body">
         <div class="ni-title">${escapeHtml(n.title)}</div>
@@ -592,7 +598,7 @@ function profilePopover(){
     : `<span class="p-avatar-initials" aria-hidden="true">${escapeHtml(initials)}</span>`;
 
   const notifToggle = `
-    <button type="button" class="p-acc-btn" data-action="toggle-profile-notifs" aria-expanded="${state.profileNotifOpen ? "true":"false"}" aria-label="Notificações">
+    <button type="button" class="p-acc-btn" data-action="toggle-profile-notifs" aria-expanded="${state.profileNotifOpen ? "true" : "false"}" aria-label="Notificações">
       <span class="p-acc-left">
         <span class="p-acc-ico" aria-hidden="true">🔔</span>
         <span class="p-acc-label">Notificações</span>
@@ -630,7 +636,7 @@ function profilePopover(){
   `;
 
   return `
-    <div class="profile-popover ${state.profileOpen?'open':''}" role="dialog" aria-label="Perfil do usuário" aria-modal="false">
+    <div class="profile-popover ${state.profileOpen ? 'open' : ''}" role="dialog" aria-label="Perfil do usuário" aria-modal="false">
       <div class="p-pop-head">
         <div class="p-pop-title">Conta</div>
         <button type="button" class="p-close" data-action="close-profile" aria-label="Fechar">✕</button>
@@ -642,17 +648,17 @@ function profilePopover(){
   `;
 }
 
-function profileSheetLayer(){
+function profileSheetLayer() {
   if (!state.isAuthenticated) return "";
-  const u = state.currentUser || { name:"", email: state.loginEmail||"" };
+  const u = state.currentUser || { name: "", email: state.loginEmail || "" };
   const initials = getUserInitials(u.name || u.email);
-  const fullName = String(u.name||"").trim() || "Usuário";
-  const email = String(u.email||"").trim() || String(state.loginEmail||"").trim();
+  const fullName = String(u.name || "").trim() || "Usuário";
+  const email = String(u.email || "").trim() || String(state.loginEmail || "").trim();
 
   const unread = getUnreadCount();
-  const items = (state.notifications||[]);
-  const list = items.length ? items.map(n=>`
-    <div class="notif-item ${n.unread?'unread':''}">
+  const items = (state.notifications || []);
+  const list = items.length ? items.map(n => `
+    <div class="notif-item ${n.unread ? 'unread' : ''}">
       <div class="ni-ico" aria-hidden="true">${n.icon}</div>
       <div class="ni-body">
         <div class="ni-title">${escapeHtml(n.title)}</div>
@@ -675,7 +681,7 @@ function profileSheetLayer(){
     : `<span class="p-avatar-initials" aria-hidden="true">${escapeHtml(initials)}</span>`;
 
   const notifToggle = `
-    <button type="button" class="p-acc-btn" data-action="toggle-profile-notifs" aria-expanded="${state.profileNotifOpen ? "true":"false"}" aria-label="Notificações">
+    <button type="button" class="p-acc-btn" data-action="toggle-profile-notifs" aria-expanded="${state.profileNotifOpen ? "true" : "false"}" aria-label="Notificações">
       <span class="p-acc-left">
         <span class="p-acc-ico" aria-hidden="true">🔔</span>
         <span class="p-acc-label">Notificações</span>
@@ -713,8 +719,8 @@ function profileSheetLayer(){
   `;
 
   const sheet = `
-    <div class="profile-overlay ${state.profileSheetOpen?'open':''}" data-action="close-profile" aria-hidden="${state.profileSheetOpen?'false':'true'}"></div>
-    <div class="profile-sheet ${state.profileSheetOpen?'open':''}" role="dialog" aria-label="Perfil do usuário" aria-modal="true">
+    <div class="profile-overlay ${state.profileSheetOpen ? 'open' : ''}" data-action="close-profile" aria-hidden="${state.profileSheetOpen ? 'false' : 'true'}"></div>
+    <div class="profile-sheet ${state.profileSheetOpen ? 'open' : ''}" role="dialog" aria-label="Perfil do usuário" aria-modal="true">
       <div class="ps-handle" aria-hidden="true"></div>
       <div class="p-pop-head">
         <div class="p-pop-title">Conta</div>
@@ -734,13 +740,13 @@ function profileSheetLayer(){
 
 
 
-function profileButton(){
+function profileButton() {
   const u = state.currentUser;
   const initials = getUserInitials(u?.name || u?.email || state.loginEmail);
   const nameShort = shortUserName(u);
 
   const avatarInner = u && u.photoUrl
-    ? `<img src="${escapeHtml(u.photoUrl)}" alt="${escapeHtml(u.name||"Usuário")}" class="avatar-img" />`
+    ? `<img src="${escapeHtml(u.photoUrl)}" alt="${escapeHtml(u.name || "Usuário")}" class="avatar-img" />`
     : `<span class="avatar-initials" aria-hidden="true">${escapeHtml(initials)}</span>`;
 
   return `
@@ -753,9 +759,9 @@ function profileButton(){
 
 /* ---------------- UI (templates) ---------------- */
 
-function header(){
+function header() {
   const navBtns = tabs.map(t => `
-    <button class="tab-btn ${state.activeTab===t.id?'active':''}" data-action="tab" data-tab="${t.id}">
+    <button class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" data-action="tab" data-tab="${t.id}">
       <span class="icon-emoji">${t.emoji}</span>
       <span>${t.label}</span>
     </button>
@@ -781,10 +787,10 @@ function header(){
       </div>
     </div>
 
-    <div class="container mobile-nav ${state.isMenuOpen?'open':''}">
+    <div class="container mobile-nav ${state.isMenuOpen ? 'open' : ''}">
       <div class="nav-group">
-        ${tabs.map(t=>`
-          <button class="tab-btn ${state.activeTab===t.id?'active':''}" data-action="tab" data-tab="${t.id}">
+        ${tabs.map(t => `
+          <button class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" data-action="tab" data-tab="${t.id}">
             <span class="icon-emoji">${t.emoji}</span>
             <span>${t.label}</span>
           </button>
@@ -794,7 +800,7 @@ function header(){
   </header>`;
 }
 
-function dashboard(){
+function dashboard() {
   const metrics = healthMetrics.map(m => `
     <div class="row">
       <div class="row-left">
@@ -823,7 +829,7 @@ function dashboard(){
 
   const insights = recentInsights.map(i => `
     <div class="insight ${i.type}">
-      <div class="i-emoji">${i.type==='positive'?'💚':i.type==='tip'?'💡':'⚠️'}</div>
+      <div class="i-emoji">${i.type === 'positive' ? '💚' : i.type === 'tip' ? '💡' : '⚠️'}</div>
       <div>
         <h4>${escapeHtml(i.title)}</h4>
         <p>${escapeHtml(i.description)}</p>
@@ -879,10 +885,10 @@ function dashboard(){
         </div>
 
         <div class="stack" style="gap:10px">
-          ${quickBtn("📂 Upload de Exames","IA analisará seus resultados","labs")}
-          ${quickBtn("📸 Foto da Refeição","Estimativa automática de calorias","food", true)}
-          ${quickBtn("🤖 Chat com IA","Assistente de saúde 24/7","dashboard", false, true)}
-          ${quickBtn("📋 Upload Plano Alimentar","Importe seu plano receitado","nutrition-plan")}
+          ${quickBtn("📂 Upload de Exames", "IA analisará seus resultados", "labs")}
+          ${quickBtn("📸 Foto da Refeição", "Estimativa automática de calorias", "food", true)}
+          ${quickBtn("🤖 Chat com IA", "Assistente de saúde 24/7", "dashboard", false, true)}
+          ${quickBtn("📋 Upload Plano Alimentar", "Importe seu plano receitado", "nutrition-plan")}
         </div>
       </section>
 
@@ -904,9 +910,9 @@ function dashboard(){
 }
 
 
-function quickBtn(title, subtitle, tabId, openFood=false, openChat=false){
+function quickBtn(title, subtitle, tabId, openFood = false, openChat = false) {
   return `
-    <button class="quick-btn" data-action="quick" data-tab="${escapeHtml(tabId)}" data-openfood="${openFood?'1':'0'}" data-openchat="${openChat?'1':'0'}">
+    <button class="quick-btn" data-action="quick" data-tab="${escapeHtml(tabId)}" data-openfood="${openFood ? '1' : '0'}" data-openchat="${openChat ? '1' : '0'}">
       <div class="quick-ico">⚡</div>
       <div class="quick-text">
         <div class="t">${escapeHtml(title)}</div>
@@ -919,14 +925,14 @@ function quickBtn(title, subtitle, tabId, openFood=false, openChat=false){
 
 
 
-function nutritionPlan(){
+function nutritionPlan() {
   const hasPlan = !!state.planUploaded;
 
   const pills = `
     <div class="pill-tabs" role="tablist" aria-label="Plano alimentar">
-      <div class="pill ${state.planView==="cronograma"?"active":""}" data-action="set-plan-view-cronograma">📅 Cronograma</div>
-      <div class="pill ${state.planView==="substituicoes"?"active":""}" data-action="set-plan-view-substituicoes">🔁 Substituições</div>
-      <div class="pill ${state.planView==="notas"?"active":""}" data-action="set-plan-view-notas">📝 Notas</div>
+      <div class="pill ${state.planView === "cronograma" ? "active" : ""}" data-action="set-plan-view-cronograma">📅 Cronograma</div>
+      <div class="pill ${state.planView === "substituicoes" ? "active" : ""}" data-action="set-plan-view-substituicoes">🔁 Substituições</div>
+      <div class="pill ${state.planView === "notas" ? "active" : ""}" data-action="set-plan-view-notas">📝 Notas</div>
     </div>
   `;
 
@@ -968,9 +974,9 @@ function nutritionPlan(){
           ${pills}
 
           <div style="margin-top:14px">
-            ${state.planView==="cronograma" ? planCronograma() : ""}
-            ${state.planView==="substituicoes" ? planSubstituicoes() : ""}
-            ${state.planView==="notas" ? planNotas() : ""}
+            ${state.planView === "cronograma" ? planCronograma() : ""}
+            ${state.planView === "substituicoes" ? planSubstituicoes() : ""}
+            ${state.planView === "notas" ? planNotas() : ""}
           </div>
         `}
       </div>
@@ -978,16 +984,16 @@ function nutritionPlan(){
   `;
 }
 
-function planCronograma(){
-  const items = (state.recipeSuggestions||[]);
+function planCronograma() {
+  const items = (state.recipeSuggestions || []);
 
-  const rows = items.map((r, idx)=>`
+  const rows = items.map((r, idx) => `
     <div class="row">
       <div class="row-left">
-        <div class="icon-emoji">${idx===0?"☀️":idx===1?"🍛":idx===2?"🥤":idx===3?"🌙":"🌡️"}</div>
+        <div class="icon-emoji">${idx === 0 ? "☀️" : idx === 1 ? "🍛" : idx === 2 ? "🥤" : idx === 3 ? "🌙" : "🌡️"}</div>
         <div class="meta">
           <div class="name">${escapeHtml(r.time)} — ${escapeHtml(r.name)}</div>
-          <div class="sub">${escapeHtml(String(r.calories))} kcal • ${escapeHtml(r.items.slice(0,2).join(" • "))}${r.items.length>2?" • ...":""}</div>
+          <div class="sub">${escapeHtml(String(r.calories))} kcal • ${escapeHtml(r.items.slice(0, 2).join(" • "))}${r.items.length > 2 ? " • ..." : ""}</div>
         </div>
       </div>
       <span class="badge info">Refeição</span>
@@ -1014,7 +1020,7 @@ function planCronograma(){
   `;
 }
 
-function planSubstituicoes(){
+function planSubstituicoes() {
   return `
     <div class="soft-card">
       <div class="card-title">
@@ -1048,7 +1054,7 @@ function planSubstituicoes(){
   `;
 }
 
-function planNotas(){
+function planNotas() {
   return `
     <div class="soft-card">
       <div class="card-title">
@@ -1075,9 +1081,9 @@ function planNotas(){
 }
 
 
-function recipeList(){
+function recipeList() {
   if (!state.recipeSuggestions.length) return "";
-  const items = state.recipeSuggestions.map(r=>`
+  const items = state.recipeSuggestions.map(r => `
     <div class="row" style="align-items:flex-start">
       <div class="row-left" style="align-items:flex-start">
         <div class="icon-emoji">🍽️</div>
@@ -1104,14 +1110,14 @@ function recipeList(){
 }
 
 
-function labs(){
+function labs() {
   const uploading = !!state.uploadedFile && !state.analysisResult;
   const hasFile = !!state.uploadedFile;
 
   const pills = `
     <div class="pill-tabs" role="tablist" aria-label="Exames">
-      <div class="pill ${state.labsView==="resumo"?"active":""}" data-action="set-labs-view-resumo">🧬 Resumo</div>
-      <div class="pill ${state.labsView==="historico"?"active":""}" data-action="set-labs-view-historico">🗂️ Histórico</div>
+      <div class="pill ${state.labsView === "resumo" ? "active" : ""}" data-action="set-labs-view-resumo">🧬 Resumo</div>
+      <div class="pill ${state.labsView === "historico" ? "active" : ""}" data-action="set-labs-view-historico">🗂️ Histórico</div>
     </div>
   `;
 
@@ -1159,29 +1165,29 @@ function labs(){
             <span aria-hidden="true">🔎</span>
             <input id="labsSearch" type="text" placeholder="Buscar marcador (ex.: Vitamina D, Ferro, Colesterol)" />
           </div>
-          <div class="muted">${(state.labsHistory||[]).length} importações</div>
+          <div class="muted">${(state.labsHistory || []).length} importações</div>
         </div>
 
         <div style="margin-top:12px">
-          ${state.labsView==="resumo" ? labsResumo() : ""}
-          ${state.labsView==="historico" ? labsHistorico() : ""}
+          ${state.labsView === "resumo" ? labsResumo() : ""}
+          ${state.labsView === "historico" ? labsHistorico() : ""}
         </div>
       </div>
     </div>
   `;
 }
 
-function labsResumo(){
+function labsResumo() {
   const data = state.analysisResult || {};
-  const q = (state.labsSearch||"").toLowerCase().trim();
+  const q = (state.labsSearch || "").toLowerCase().trim();
 
   const items = [
-    { key:"vitaminD", label:"Vitamina D", icon:"💊", unit:"ng/mL" },
-    { key:"iron", label:"Ferro", icon:"🩸", unit:"µg/dL" },
-    { key:"cholesterol", label:"Colesterol", icon:"⚠️", unit:"mg/dL" },
+    { key: "vitaminD", label: "Vitamina D", icon: "💊", unit: "ng/mL" },
+    { key: "iron", label: "Ferro", icon: "🩸", unit: "µg/dL" },
+    { key: "cholesterol", label: "Colesterol", icon: "⚠️", unit: "mg/dL" },
   ].filter(it => !q || it.label.toLowerCase().includes(q));
 
-  if (!state.analysisResult){
+  if (!state.analysisResult) {
     return `
       <div class="notice warn">
         <div>📌</div>
@@ -1193,10 +1199,10 @@ function labsResumo(){
     `;
   }
 
-  const rows = items.map(it=>{
+  const rows = items.map(it => {
     const v = data[it.key];
     if (!v) return "";
-    const badge = v.status==="normal" ? `<span class="badge ok">Normal</span>` : v.status==="low" ? `<span class="badge warn2">Baixo</span>` : `<span class="badge danger">Alto</span>`;
+    const badge = v.status === "normal" ? `<span class="badge ok">Normal</span>` : v.status === "low" ? `<span class="badge warn2">Baixo</span>` : `<span class="badge danger">Alto</span>`;
     return `
       <div class="row">
         <div class="row-left">
@@ -1222,9 +1228,9 @@ function labsResumo(){
   `;
 }
 
-function labsHistorico(){
-  const hist = (state.labsHistory||[]);
-  if (!hist.length){
+function labsHistorico() {
+  const hist = (state.labsHistory || []);
+  if (!hist.length) {
     return `
       <div class="notice warn">
         <div>🗂️</div>
@@ -1236,9 +1242,9 @@ function labsHistorico(){
     `;
   }
 
-  const q = (state.labsSearch||"").toLowerCase().trim();
+  const q = (state.labsSearch || "").toLowerCase().trim();
 
-  const rows = hist.map(h=>{
+  const rows = hist.map(h => {
     const line = `Vit D: ${h.vitaminD} • Ferro: ${h.iron} • Col: ${h.cholesterol}`;
     if (q && !("vitamina d ferro colesterol".includes(q) || line.toLowerCase().includes(q))) return "";
     return `
@@ -1267,9 +1273,9 @@ function labsHistorico(){
 }
 
 
-function analysisBlock(){
+function analysisBlock() {
   const entries = Object.entries(state.analysisResult);
-  const rows = entries.map(([k,v])=>{
+  const rows = entries.map(([k, v]) => {
     const label = k.replace(/([A-Z])/g, " $1").trim();
     const bad = (v.status === "low" || v.status === "high");
     const badge = bad ? `<span class="badge bad">${v.status === "low" ? "⚠️ Baixo" : "⚠️ Alto"}</span>` : `<span class="badge ok">✅ Normal</span>`;
@@ -1297,13 +1303,13 @@ function analysisBlock(){
 
 
 
-function measures(){
+function measures() {
   const hasFile = !!state.measurementsFile;
 
   const pills = `
     <div class="pill-tabs" role="tablist" aria-label="Medidas">
-      <div class="pill ${state.measuresView==="resumo"?"active":""}" data-action="set-measures-view-resumo">📊 Resumo</div>
-      <div class="pill ${state.measuresView==="historico"?"active":""}" data-action="set-measures-view-historico">📈 Evolução</div>
+      <div class="pill ${state.measuresView === "resumo" ? "active" : ""}" data-action="set-measures-view-resumo">📊 Resumo</div>
+      <div class="pill ${state.measuresView === "historico" ? "active" : ""}" data-action="set-measures-view-historico">📈 Evolução</div>
     </div>
   `;
 
@@ -1345,7 +1351,7 @@ function measures(){
               </div>
             </div>
           ` : `
-            ${state.measuresView==="resumo" ? measuresSummary() : measuresHistory()}
+            ${state.measuresView === "resumo" ? measuresSummary() : measuresHistory()}
           `}
         </div>
 
@@ -1362,7 +1368,7 @@ function measures(){
 }
 
 
-function measuresSummary(){
+function measuresSummary() {
   const s = state.measurementsSummary;
 
   const top = `
@@ -1425,7 +1431,7 @@ function measuresSummary(){
   `;
 }
 
-function measuresHistory(){
+function measuresHistory() {
   const rows = state.measurementsHistory.map(h => `
     <div class="row">
       <div class="row-left">
@@ -1450,7 +1456,7 @@ function measuresHistory(){
   `;
 }
 
-function food(){
+function food() {
   const total = totalTodayCalories();
   return `
     <div class="fade-in">
@@ -1470,7 +1476,7 @@ function food(){
           </div>
 
           <div class="stack" style="gap:10px">
-            ${state.mealLog.map(m=>`
+            ${state.mealLog.map(m => `
               <div class="log-item">
                 <div class="left">
                   <div class="emoji">${m.emoji}</div>
@@ -1492,7 +1498,7 @@ function food(){
   `;
 }
 
-function mealTypeSelector(){
+function mealTypeSelector() {
   const card = (type, emoji, desc) => `
     <button class="meal-card" data-action="select-meal" data-meal="${escapeHtml(type)}">
       <div class="emoji">${emoji}</div>
@@ -1504,15 +1510,15 @@ function mealTypeSelector(){
   `;
   return `
     <div class="meal-grid" style="margin-bottom:16px">
-      ${card("Café da manhã","☕","Registrar sua primeira refeição")}
-      ${card("Almoço","🍱","Registrar sua refeição principal")}
-      ${card("Jantar","🌙","Registrar sua última refeição")}
-      ${card("Lanche","🍎","Registrar seu lanche")}
+      ${card("Café da manhã", "☕", "Registrar sua primeira refeição")}
+      ${card("Almoço", "🍱", "Registrar sua refeição principal")}
+      ${card("Jantar", "🌙", "Registrar sua última refeição")}
+      ${card("Lanche", "🍎", "Registrar seu lanche")}
     </div>
   `;
 }
 
-function mealRegisterMethods(){
+function mealRegisterMethods() {
   return `
     <div class="stack" style="gap:12px;margin-bottom:16px">
       <div style="display:flex;align-items:center;gap:10px">
@@ -1543,11 +1549,11 @@ function mealRegisterMethods(){
   `;
 }
 
-function progress(){
+function progress() {
   const subtabs = `
     <div class="subtabs">
-      <button class="subtab ${state.showProgressSubmenu==="exams"?"active":""}" data-action="progress-sub" data-sub="exams">Histórico de Exames</button>
-      <button class="subtab ${state.showProgressSubmenu==="biomarkers"?"active":""}" data-action="progress-sub" data-sub="biomarkers">Tendências de Biomarcadores</button>
+      <button class="subtab ${state.showProgressSubmenu === "exams" ? "active" : ""}" data-action="progress-sub" data-sub="exams">Histórico de Exames</button>
+      <button class="subtab ${state.showProgressSubmenu === "biomarkers" ? "active" : ""}" data-action="progress-sub" data-sub="biomarkers">Tendências de Biomarcadores</button>
     </div>
   `;
 
@@ -1562,13 +1568,13 @@ function progress(){
 
         ${subtabs}
 
-        ${state.showProgressSubmenu==="exams" ? progressExams() : progressBiomarkers()}
+        ${state.showProgressSubmenu === "exams" ? progressExams() : progressBiomarkers()}
       </div>
     </div>
   `;
 }
 
-function progressExams(){
+function progressExams() {
   const statusPill = (s) => {
     const k = s.toLowerCase();
     if (k.includes("atenção")) return `<span class="badge warn">${escapeHtml(s)}</span>`;
@@ -1576,7 +1582,7 @@ function progressExams(){
     return `<span class="badge bad">${escapeHtml(s)}</span>`;
   };
 
-  const cards = examHistory.map(e=>`
+  const cards = examHistory.map(e => `
     <div class="card" style="box-shadow:none">
       <div class="card-title">
         <div>
@@ -1618,7 +1624,7 @@ function progressExams(){
   `;
 }
 
-function miniStat(label, value, color){
+function miniStat(label, value, color) {
   return `
     <div style="display:flex;align-items:center;gap:10px">
       <div style="width:22px;height:22px;border-radius:999px;background:${color};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:12px">✓</div>
@@ -1630,7 +1636,7 @@ function miniStat(label, value, color){
   `;
 }
 
-function summaryKpi(label, value, note){
+function summaryKpi(label, value, note) {
   return `
     <div class="kpi">
       <div style="color:var(--muted);font-size:12px;font-weight:700;margin-bottom:8px">${escapeHtml(label)}</div>
@@ -1640,12 +1646,12 @@ function summaryKpi(label, value, note){
   `;
 }
 
-function progressBiomarkers(){
-  const btns = biomarkerTrends.map(b=>`
-    <button class="tab-btn ${b.name==="Colesterol Total"?"active":""}" data-action="noop">${escapeHtml(b.name)}</button>
+function progressBiomarkers() {
+  const btns = biomarkerTrends.map(b => `
+    <button class="tab-btn ${b.name === "Colesterol Total" ? "active" : ""}" data-action="noop">${escapeHtml(b.name)}</button>
   `).join("");
 
-  const values = biomarkerTrends[0].values.map(v=>`
+  const values = biomarkerTrends[0].values.map(v => `
     <div style="min-width:88px;text-align:center">
       <div style="height:44px;border-radius:12px;background:linear-gradient(90deg,#22c55e,#14b8a6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900">
         ${v.value}
@@ -1702,7 +1708,7 @@ function progressBiomarkers(){
           <h4>Período de Análise</h4>
           <p>Botões ilustrativos (não alteram o gráfico nesta versão).</p>
           <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px">
-            ${["7 Dias","30 Dias","90 Dias","1 Ano"].map(p=>`<button class="tab-btn ${p==="30 Dias"?"active":""}" data-action="noop">${p}</button>`).join("")}
+            ${["7 Dias", "30 Dias", "90 Dias", "1 Ano"].map(p => `<button class="tab-btn ${p === "30 Dias" ? "active" : ""}" data-action="noop">${p}</button>`).join("")}
           </div>
         </div>
       </div>
@@ -1710,11 +1716,11 @@ function progressBiomarkers(){
   `;
 }
 
-function footerNav(){
+function footerNav() {
   return `
     <div class="footer-nav">
-      ${tabs.map(t=>`
-        <button class="ft-btn ${state.activeTab===t.id?'active':''}" data-action="tab" data-tab="${t.id}">
+      ${tabs.map(t => `
+        <button class="ft-btn ${state.activeTab === t.id ? 'active' : ''}" data-action="tab" data-tab="${t.id}">
           <div style="font-size:18px">${t.emoji}</div>
           <div>${t.label}</div>
         </button>
@@ -1723,8 +1729,8 @@ function footerNav(){
   `;
 }
 
-function fab(){
-  if (!state.showChatbot){
+function fab() {
+  if (!state.showChatbot) {
     return `
       <div class="fab">
         <button class="fab-btn" data-action="open-chat" aria-label="Abrir chat">🤖</button>
@@ -1759,8 +1765,8 @@ function fab(){
   `;
 }
 
-function content(){
-  switch(state.activeTab){
+function content() {
+  switch (state.activeTab) {
     case "dashboard": return dashboard();
     case "nutrition-plan": return nutritionPlan();
     case "labs": return labs();
@@ -1771,7 +1777,7 @@ function content(){
   }
 }
 
-function generateRecipeSuggestions(){
+function generateRecipeSuggestions() {
   state.recipeSuggestions = [
     { id: 1, name: "Café da Manhã com Mandioca e Ovos", calories: 420, ingredients: ["Mandioca cozida (150g)", "Ovo de galinha (4 unidades)", "Requeijão Cremoso Light (30g)"], time: "Manhã" },
     { id: 2, name: "Almoço Balanceado com Frango", calories: 680, ingredients: ["Peito de frango sem pele grelhado (140g)", "Arroz branco ou integral (90g)", "Feijão cozido (140g)", "Salada crua à vontade"], time: "Almoço" },
@@ -1781,22 +1787,22 @@ function generateRecipeSuggestions(){
   ];
 }
 
-function simulateLabAnalysis(){
+function simulateLabAnalysis() {
   // Simula análise em 2s como no protótipo
   state.analysisResult = null;
   render();
-  setTimeout(()=>{
+  setTimeout(() => {
     state.analysisResult = {
       vitaminD: { value: 28, normal: "30-100", status: "low" },
       iron: { value: 120, normal: "60-170", status: "normal" },
       cholesterol: { value: 220, normal: "100-200", status: "high" }
     };
-    
+
     // salva no histórico (simulação)
-    if (state.uploadedFile){
+    if (state.uploadedFile) {
       const now = new Date();
-      const dd = String(now.getDate()).padStart(2,"0");
-      const mm = String(now.getMonth()+1).padStart(2,"0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
       const yyyy = now.getFullYear();
       const date = `${dd}/${mm}/${yyyy}`;
       const snapshot = {
@@ -1806,19 +1812,19 @@ function simulateLabAnalysis(){
         iron: state.analysisResult.iron.value,
         cholesterol: state.analysisResult.cholesterol.value
       };
-      state.labsHistory = [snapshot, ...(state.labsHistory||[])].slice(0, 10);
+      state.labsHistory = [snapshot, ...(state.labsHistory || [])].slice(0, 10);
     }
 
     render();
   }, 2000);
 }
 
-function addMeal(extra = {}){
-  const estimatedCalories = Math.floor(Math.random()*300)+200;
+function addMeal(extra = {}) {
+  const estimatedCalories = Math.floor(Math.random() * 300) + 200;
   state.consumedCalories += estimatedCalories;
 
   const now = new Date();
-  const time = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const type = state.selectedMealType || "Refeição";
 
   state.mealLog.push({
@@ -1835,8 +1841,8 @@ function addMeal(extra = {}){
 }
 
 
-function handleAction(el, action){
-  switch(action){
+function handleAction(el, action) {
+  switch (action) {
     case "toggle-notifications":
       if (state.notificationsOpen || state.notificationsSheetOpen) {
         closeNotifications();
@@ -1877,8 +1883,8 @@ function handleAction(el, action){
 
     case "quick": {
       const tab = el.getAttribute("data-tab");
-      const openFood = el.getAttribute("data-openfood")==="1";
-      const openChat = el.getAttribute("data-openchat")==="1";
+      const openFood = el.getAttribute("data-openfood") === "1";
+      const openChat = el.getAttribute("data-openchat") === "1";
       setState({ activeTab: tab, isMenuOpen: false, showMealTypeSelector: openFood, showChatbot: openChat });
       break;
     }
@@ -1992,21 +1998,21 @@ function handleAction(el, action){
       updateLoginUI(document.getElementById("app"));
       break;
     }
-    
+
     case "toggle-profile":
-      if (state.profileOpen || state.profileSheetOpen){
+      if (state.profileOpen || state.profileSheetOpen) {
         closeProfile();
       } else {
         openProfile();
       }
       break;
 
-    
+
     case "toggle-profile-notifs":
       setState({ profileNotifOpen: !state.profileNotifOpen });
       break;
 
-case "close-profile":
+    case "close-profile":
       closeProfile();
       break;
 
@@ -2018,14 +2024,14 @@ case "close-profile":
       setState({ authError: "Tela de perfil completa será habilitada em breve.", profileOpen: false, profileSheetOpen: false });
       break;
 
-case "toggle-password":
+    case "toggle-password":
       // Re-render necessário para trocar type password/text. Reposiciona foco no campo de senha.
       setState({ loginShowPassword: !state.loginShowPassword, loginRefocusPassword: true });
       break;
 
     case "forgot-password": {
       // Prototype: just show a friendly confirmation
-      if (!isValidEmail(state.loginEmail)){
+      if (!isValidEmail(state.loginEmail)) {
         setState({ authError: "Informe um e-mail válido para recuperar a senha.", loginTouched: { ...state.loginTouched, email: true } });
       } else {
         setState({ authError: "", loginForgotSent: true });
@@ -2040,7 +2046,7 @@ case "toggle-password":
     case "submit-login": {
       const emailOk = isValidEmail(state.loginEmail);
       const passOk = isValidPassword(state.loginPassword);
-      if (!emailOk || !passOk){
+      if (!emailOk || !passOk) {
         setState({
           authError: "Revise os campos para continuar.",
           loginTouched: { email: true, password: true },
@@ -2051,10 +2057,10 @@ case "toggle-password":
 
       // Mock auth (prepared for real integration)
       setState({ authLoading: true, authError: "", loginForgotSent: false });
-      window.setTimeout(()=>{
-        const ok = (String(state.loginEmail).toLowerCase().trim()==="demo@nutrixo.com" && String(state.loginPassword)==="nutrixo123")
-          || (String(state.loginPassword)==="nutrixo123");
-        if (!ok){
+      window.setTimeout(() => {
+        const ok = (String(state.loginEmail).toLowerCase().trim() === "demo@nutrixo.com" && String(state.loginPassword) === "nutrixo123")
+          || (String(state.loginPassword) === "nutrixo123");
+        if (!ok) {
           setState({ authLoading: false, authError: "Credenciais inválidas. Verifique e tente novamente." });
           return;
         }
@@ -2074,10 +2080,10 @@ case "toggle-password":
 /* ---------------- Render & Events ---------------- */
 
 
-function wireGlobalNotificationsHandlers(root){
+function wireGlobalNotificationsHandlers(root) {
   // Close on ESC (desktop and mobile)
-  document.onkeydown = (e)=>{
-    if (e.key === "Escape"){
+  document.onkeydown = (e) => {
+    if (e.key === "Escape") {
       if (state.notificationsOpen || state.notificationsSheetOpen) closeNotifications();
       if (state.isMenuOpen) setState({ isMenuOpen: false });
     }
@@ -2086,10 +2092,10 @@ function wireGlobalNotificationsHandlers(root){
   // Click outside (desktop popover only)
   const bell = root.querySelector(".bell-btn");
   const pop = root.querySelector(".notifications-popover");
-  if (state.notificationsOpen && pop && bell){
-    const handler = (ev)=>{
+  if (state.notificationsOpen && pop && bell) {
+    const handler = (ev) => {
       const t = ev.target;
-      if (!pop.contains(t) && !bell.contains(t)){
+      if (!pop.contains(t) && !bell.contains(t)) {
         closeNotifications();
         document.removeEventListener("mousedown", handler, true);
         document.removeEventListener("touchstart", handler, true);
@@ -2100,7 +2106,7 @@ function wireGlobalNotificationsHandlers(root){
   }
 
   // Focus initial for desktop popover
-  if (state.notificationsOpen && pop){
+  if (state.notificationsOpen && pop) {
     const body = pop.querySelector(".np-body");
     body && body.focus && body.focus();
   }
@@ -2108,7 +2114,7 @@ function wireGlobalNotificationsHandlers(root){
 
 
 
-function focusLoginOnRender(root){
+function focusLoginOnRender(root) {
   // Evita roubar o foco durante digitação (render é acionado a cada input).
   if (state.isAuthenticated) return;
 
@@ -2116,9 +2122,9 @@ function focusLoginOnRender(root){
   const active = document.activeElement;
   const isSafeToFocus = !active || active === document.body;
 
-  if (state.loginRefocusPassword){
+  if (state.loginRefocusPassword) {
     const pw = root.querySelector("#loginPassword");
-    if (pw){
+    if (pw) {
       pw.focus();
       state.loginRefocusPassword = false;
       return;
@@ -2126,9 +2132,9 @@ function focusLoginOnRender(root){
     state.loginRefocusPassword = false;
   }
 
-  if (!state.loginAutoFocused && isSafeToFocus){
+  if (!state.loginAutoFocused && isSafeToFocus) {
     const email = root.querySelector("#loginEmail");
-    if (email){
+    if (email) {
       email.focus();
       // marca localmente sem disparar re-render
       state.loginAutoFocused = true;
@@ -2137,14 +2143,14 @@ function focusLoginOnRender(root){
 }
 
 
-function wireGlobalProfileHandlers(root){
+function wireGlobalProfileHandlers(root) {
   const btn = root.querySelector(".avatar-btn");
   const pop = root.querySelector(".profile-popover");
 
-  if (state.profileOpen && pop && btn){
-    const handler = (ev)=>{
+  if (state.profileOpen && pop && btn) {
+    const handler = (ev) => {
       const t = ev.target;
-      if (!pop.contains(t) && !btn.contains(t)){
+      if (!pop.contains(t) && !btn.contains(t)) {
         closeProfile();
         document.removeEventListener("mousedown", handler, true);
         document.removeEventListener("touchstart", handler, true);
@@ -2154,36 +2160,36 @@ function wireGlobalProfileHandlers(root){
     document.addEventListener("touchstart", handler, true);
   }
 
-  if (state.profileOpen && pop){
+  if (state.profileOpen && pop) {
     const body = pop.querySelector(".p-pop-body");
     body && body.focus && body.focus();
   }
 }
 
 
-function render(){
+function render() {
   const root = document.getElementById("app");
   if (!root) return;
 
   // Gate: Auth first
-  if (!state.isAuthenticated){
+  if (!state.isAuthenticated) {
     root.innerHTML = loginScreen();
 
     // bind actions & live inputs for login screen
-    root.querySelectorAll("[data-action]").forEach(el=>{
+    root.querySelectorAll("[data-action]").forEach(el => {
       const action = el.getAttribute("data-action");
 
-      el.addEventListener("click", (e)=>{
-      if (e) e.preventDefault();
+      el.addEventListener("click", (e) => {
+        if (e) e.preventDefault();
         if (action === "chat-submit") return;
         handleAction(el, action);
       });
 
-      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA"){
-        el.addEventListener("input", ()=> handleAction(el, action));
-        el.addEventListener("change", ()=> handleAction(el, action));
-        el.addEventListener("keydown", (e)=>{
-          if (e.key === "Enter" && (action === "login-email" || action === "login-password")){
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+        el.addEventListener("input", () => handleAction(el, action));
+        el.addEventListener("change", () => handleAction(el, action));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (action === "login-email" || action === "login-password")) {
             e.preventDefault();
             handleAction(el, "submit-login");
           }
@@ -2209,18 +2215,18 @@ function render(){
   `;
 
   // bind click actions
-  root.querySelectorAll("[data-action]").forEach(el=>{
+  root.querySelectorAll("[data-action]").forEach(el => {
     const action = el.getAttribute("data-action");
 
-    el.addEventListener("click", (e)=>{
+    el.addEventListener("click", (e) => {
       if (e) e.preventDefault();
       if (action === "chat-submit") return;
       handleAction(el, action);
     });
 
-    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA"){
-      el.addEventListener("input", ()=> handleAction(el, action));
-      el.addEventListener("change", ()=> handleAction(el, action));
+    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+      el.addEventListener("input", () => handleAction(el, action));
+      el.addEventListener("change", () => handleAction(el, action));
     }
   });
 
@@ -2229,8 +2235,8 @@ function render(){
 
   // chat submit
   const chatForm = root.querySelector("#chat-form");
-  if (chatForm){
-    chatForm.addEventListener("submit",(e)=>{
+  if (chatForm) {
+    chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const input = root.querySelector("#chat-input");
       if (!input) return;
@@ -2239,7 +2245,7 @@ function render(){
       addChatUser(txt);
       input.value = "";
       // simulate assistant response
-      setTimeout(()=> addChatBot("Entendi! Vou te ajudar com isso."), 450);
+      setTimeout(() => addChatBot("Entendi! Vou te ajudar com isso."), 450);
     });
   }
 }
